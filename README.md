@@ -1,114 +1,79 @@
-# PulseFit 🏋️ — Neo-Brutalism Fitness Tracker
+<div align="center">
+  <img src="public/android-chrome-512x512.png" width="120" alt="Fitness Freaks Logo" />
+  <h1>Fitness Freaks 🏋️‍♂️⚡</h1>
+  <p><strong>A Neo-brutalism Full-Stack Fitness Tracker & Native Mobile App</strong></p>
 
-A log-first, full-stack fitness tracker built with **Next.js 16**, **Drizzle ORM**, **PostgreSQL**, **Clerk Auth**, and a bold **Neo-Brutalism** design system.
+  <p>
+    <img src="https://img.shields.io/badge/Next.js-14-black?style=for-the-badge&logo=next.js" alt="Next.js" />
+    <img src="https://img.shields.io/badge/Capacitor-Native-118DFF?style=for-the-badge&logo=capacitor" alt="Capacitor" />
+    <img src="https://img.shields.io/badge/Tailwind-CSS-38B2AC?style=for-the-badge&logo=tailwind-css" alt="Tailwind CSS" />
+    <img src="https://img.shields.io/badge/PostgreSQL-Neon-336791?style=for-the-badge&logo=postgresql" alt="PostgreSQL" />
+  </p>
+</div>
 
-## Features
-- 🏋️ **Live Session Tracker** — plates keyboard, auto rest timer, last-session comparison
-- 📋 **Exercise Library** — 40 built-in + custom exercises
-- 📂 **AI Workout Generator** — goal-based routine builder
-- 📊 **Analytics** — 1RM calculator (Epley/Brzycki/Lander), percentage table, strength graphs
-- 🥗 **Nutrition Tracking** — macros, calorie balance, meal templates
-- ⚖️ **Body Metrics** — BMI, ideal weight range, weight history chart
-- 🔥 **Community Feed** — share workouts, cheer each other on
-- 📱 **Sensor Integration** — Screen Wake Lock, Vibration API, Web Notifications
-- 👤 **Multi-User** — every person gets their own private data via Clerk auth
+<br />
 
----
+Welcome to **Fitness Freaks**, an open-source, mobile-first workout tracking platform. Built with a stunning Neo-brutalism design system, it goes beyond the browser by seamlessly integrating with device hardware (accelerometers and GPS) using Capacitor to deliver a fully native iOS and Android experience.
 
-## 🚀 Deploy to Vercel (Step-by-Step)
+## ✨ Features
 
-### Step 1 — Set up Neon PostgreSQL (Free)
+- **📱 True Native Experience:** Wrapped with Ionic Capacitor to provide a "Hosted Web View" native app for Android & iOS.
+- **🏃 Hardware Pedometer:** Live step tracking that connects directly to the phone's 3D accelerometer.
+- **📍 GPS Workout Logging:** Automatically tags your outdoor runs and sessions with highly precise GPS coordinates.
+- **🤖 AI Routine Generator:** Generates personalized workout routines based on your goals (Strength, Hypertrophy, Endurance) and frequency.
+- **🏋️ Live Session Tracking:** Check off sets, use the interactive plate-math calculator, and manage rest timers in real-time.
+- **🎨 Neo-brutalism UI:** High-contrast, unashamedly bold aesthetics with satisfying micro-animations.
+- **🔐 Secure Authentication:** Seamless email login powered by Clerk.
 
-1. Go to [neon.tech](https://neon.tech) and create a free account
-2. Click **New Project** → name it `pulsefit`
-3. On the project dashboard, click **Connection string**
-4. Copy the connection string — it looks like:
+## 🛠️ Tech Stack
+
+- **Frontend:** Next.js 14 (App Router), React, Tailwind CSS, Lucide Icons
+- **Backend/DB:** Server Actions, Drizzle ORM, Neon Serverless Postgres
+- **Mobile Bridge:** Capacitor (`@capacitor/core`, `@capacitor/geolocation`, `@capacitor/motion`)
+- **Authentication:** Clerk (`@clerk/nextjs`)
+
+## 🚀 Getting Started
+
+### Local Web Development
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/bhar7av/fitness-freaks-app.git
+   cd fitness-freaks-app
    ```
-   postgresql://username:password@ep-something.us-east-1.aws.neon.tech/neondb?sslmode=require
+2. Install dependencies:
+   ```bash
+   npm install
    ```
-5. In the Neon **SQL Editor**, run the schema push (see Step 4)
+3. Set up your `.env.local` file with your Clerk and Neon DB credentials.
+4. Run the development server:
+   ```bash
+   npm run dev
+   ```
 
-### Step 2 — Set up Clerk Auth (Free)
+### Native Mobile Development
+To preview the app on a physical device or emulator using Android Studio/Xcode:
+1. Sync the Capacitor configuration:
+   ```bash
+   npm run cap:sync
+   ```
+2. Open the native IDE:
+   ```bash
+   npm run cap:open:android
+   # or
+   npm run cap:open:ios
+   ```
 
-1. Go to [clerk.com](https://clerk.com) and create a free account
-2. Click **Add Application** → name it `PulseFit`
-3. Enable **Google** and/or **Email** sign-in (your choice)
-4. Go to **API Keys** → copy:
-   - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
-   - `CLERK_SECRET_KEY`
+## 🤝 Contributing
 
-### Step 3 — Deploy to Vercel
+We are actively looking for contributors to help make Fitness Freaks the best open-source workout tracker on GitHub! Whether you want to fix a bug, add a new hardware sensor feature, or improve the UI, your PRs are welcome.
 
-1. Go to [vercel.com](https://vercel.com) → **New Project**
-2. Import your GitHub repo: `bhar7av/fitness-freaks-app`
-3. **Before clicking Deploy**, go to **Environment Variables** and add all of these:
+**How to contribute:**
+1. Fork the Project
+2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the Branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
 
-   | Variable | Value |
-   |---|---|
-   | `DATABASE_URL` | Your Neon connection string from Step 1 |
-   | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | From Clerk Step 2 |
-   | `CLERK_SECRET_KEY` | From Clerk Step 2 |
-   | `NEXT_PUBLIC_CLERK_SIGN_IN_URL` | `/sign-in` |
-   | `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | `/sign-up` |
-   | `NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL` | `/` |
-   | `NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL` | `/` |
+## 📝 License
 
-4. Click **Deploy** — Vercel builds and deploys automatically
-
-### Step 4 — Push the Database Schema to Neon
-
-After deployment, run this once from your local machine to create all tables in Neon:
-
-```bash
-# In your project directory
-DATABASE_URL="your-neon-connection-string" npx drizzle-kit push
-```
-
-That's it! The exercise library seeds automatically on first visit.
-
-### Step 5 — Set Clerk Redirect URLs
-
-1. In Clerk Dashboard → **Domains** → Add your Vercel URL (e.g. `https://pulsefit.vercel.app`)
-2. The app is now live for anyone to sign up!
-
----
-
-## 💻 Local Development
-
-```bash
-# 1. Clone
-git clone https://github.com/bhar7av/fitness-freaks-app.git
-cd fitness-freaks-app
-
-# 2. Install dependencies
-npm install
-
-# 3. Copy env template and fill in values
-cp .env.example .env.local
-
-# 4. Start local PostgreSQL and set DATABASE_URL in .env.local
-
-# 5. Push schema
-npx drizzle-kit push
-
-# 6. Run dev server
-npm run dev
-# → http://localhost:3000
-```
-
-> **Note:** For local dev without Clerk keys, leave the `CLERK_*` vars empty — the app falls back to a single seed profile automatically.
-
----
-
-## Tech Stack
-
-| Layer | Technology |
-|---|---|
-| Framework | Next.js 16 (App Router) |
-| Database | PostgreSQL (Neon for production) |
-| ORM | Drizzle ORM |
-| Auth | Clerk |
-| Styling | Tailwind CSS v4 + Custom Neo-Brutalism CSS |
-| Font | Space Grotesk (Google Fonts) |
-| Icons | Lucide React |
-| Deployment | Vercel |
+Distributed under the MIT License. See `LICENSE` for more information.

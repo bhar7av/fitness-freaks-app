@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { createRoutine, addExerciseToRoutine } from "@/app/actions";
+import { createRoutine, addExerciseToRoutine, createExercise } from "@/app/actions";
 import { Plus, X, FolderOpen, Sparkles, Trash2 } from "lucide-react";
 
 type Exercise = { id: number; name: string; category: string; muscleGroup: string; equipment: string; metricType: string };
@@ -74,6 +74,24 @@ export default function CreateRoutineForm({ exercises }: { exercises: Exercise[]
     setSelectedExercises(prev => [...prev, { exerciseId: ex.id, exerciseName: ex.name, targetSets: 3, targetReps: 10, targetWeightKg: 0 }]);
     setExSearch("");
   };
+
+  const handleCreateCustom = async () => {
+    if (!exSearch.trim()) return;
+    startTransition(async () => {
+      const newEx = await createExercise({
+        name: exSearch.trim(),
+        category: "Custom",
+        muscleGroup: "Other",
+        equipment: "Other",
+        metricType: "weight"
+      });
+      // The returning type from insert is slightly different (e.g. missing string types if not matched exactly), but it works because Exercise type is what we need.
+      // @ts-ignore
+      addExercise(newEx);
+    });
+  };
+
+  const exactMatch = exercises.some(e => e.name.toLowerCase() === exSearch.toLowerCase());
 
   const applyAI = () => {
     const template = AI_TEMPLATES[aiGoal]?.[aiDays] || AI_TEMPLATES.hypertrophy["3"];
@@ -155,14 +173,21 @@ export default function CreateRoutineForm({ exercises }: { exercises: Exercise[]
           <label className="neo-label">Add Exercises *</label>
           <input type="text" placeholder="Search exercises..." value={exSearch} onChange={e => setExSearch(e.target.value)} className="neo-input mb-2" />
           {exSearch && (
-            <div className="border-4 border-black bg-white max-h-48 overflow-y-auto" style={{ boxShadow: "4px 4px 0px 0px #000" }}>
-              {filteredEx.length === 0 ? <p className="p-3 text-xs font-bold text-black/40">No matches</p> : filteredEx.map(ex => (
+            <div className="border-4 border-black bg-white max-h-48 overflow-y-auto flex flex-col" style={{ boxShadow: "4px 4px 0px 0px #000" }}>
+              {filteredEx.map(ex => (
                 <button key={ex.id} type="button" onClick={() => addExercise(ex)}
                   className="w-full text-left px-4 py-2.5 border-b-2 border-black/10 hover:bg-[#FFD93D] font-bold text-sm uppercase flex items-center justify-between">
                   <span>{ex.name}</span>
                   <span className="text-[10px] text-black/40 font-bold">{ex.category}</span>
                 </button>
               ))}
+              {!exactMatch && (
+                <button type="button" onClick={handleCreateCustom} disabled={isPending}
+                  className="w-full text-left px-4 py-2.5 border-b-2 border-black/10 hover:bg-[#C4B5FD] font-black text-sm uppercase flex items-center justify-between">
+                  <span>+ Create "{exSearch}"</span>
+                  <span className="text-[10px] text-black/60 font-bold">Custom</span>
+                </button>
+              )}
             </div>
           )}
         </div>

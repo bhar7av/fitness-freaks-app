@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { addWorkout } from "@/app/actions";
-import { Plus, Trash2, Dumbbell, X } from "lucide-react";
+import { Plus, Trash2, Dumbbell, X, MapPin } from "lucide-react";
+import { Geolocation } from "@capacitor/geolocation";
 
 const CATEGORY_OPTS = [
   { val: "Cardio",      emoji: "🏃", bg: "bg-[#FF6B6B]" },
@@ -23,6 +24,21 @@ export default function LogWorkoutForm() {
   const [date, setDate] = useState(() => new Date().toISOString().split("T")[0]);
   const [notes, setNotes] = useState("");
   const [sets, setSets] = useState<{ exerciseName: string; sets: number; reps: number; weightKg: number }[]>([]);
+  const [isFetchingLocation, setIsFetchingLocation] = useState(false);
+
+  const fetchLocation = async () => {
+    try {
+      setIsFetchingLocation(true);
+      const position = await Geolocation.getCurrentPosition();
+      const newNotes = notes ? `${notes}\nLocation: ${position.coords.latitude.toFixed(4)}, ${position.coords.longitude.toFixed(4)}` : `Location: ${position.coords.latitude.toFixed(4)}, ${position.coords.longitude.toFixed(4)}`;
+      setNotes(newNotes);
+    } catch (error) {
+      console.error("Error fetching location", error);
+      alert("Could not fetch location. Are permissions granted?");
+    } finally {
+      setIsFetchingLocation(false);
+    }
+  };
 
   const handleDurationChange = (mins: number, cat: string) => {
     setDurationMinutes(mins);
@@ -113,7 +129,14 @@ export default function LogWorkoutForm() {
 
         {/* Notes */}
         <div>
-          <label className="neo-label">Notes / How it felt</label>
+          <div className="flex items-center justify-between mb-1">
+            <label className="neo-label mb-0">Notes / How it felt</label>
+            <button type="button" onClick={fetchLocation} disabled={isFetchingLocation}
+              className="neo-btn neo-btn-white px-2 py-1 text-[10px] gap-1 opacity-80 hover:opacity-100">
+              <MapPin className="w-3 h-3" />
+              {isFetchingLocation ? "Fetching..." : "Add Location"}
+            </button>
+          </div>
           <textarea placeholder="e.g. Hit a new PR! Felt strong today..." value={notes} rows={2}
             onChange={(e) => setNotes(e.target.value)} className="neo-textarea" />
         </div>

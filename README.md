@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="public/android-chrome-512x512.png" width="120" alt="Fitness Freaks Logo" />
-  <h1>Fitness Freaks 🏋️‍♂️⚡</h1>
+  <img src="public/android-chrome-512x512.png" width="120" alt="PulseFit Neo Logo" />
+  <h1>PulseFit Neo 🏋️‍♂️⚡</h1>
   <p><strong>A Neo-brutalism Full-Stack Fitness Tracker & Native Mobile App</strong></p>
 
   <p>
@@ -13,7 +13,7 @@
 
 <br />
 
-Welcome to **Fitness Freaks**, an open-source, mobile-first workout tracking platform. Built with a stunning Neo-brutalism design system, it goes beyond the browser by seamlessly integrating with device hardware (accelerometers and GPS) using Capacitor to deliver a fully native iOS and Android experience.
+Welcome to **PulseFit Neo**, an open-source, mobile-first workout tracking platform. Built with a stunning Neo-brutalism design system, it goes beyond the browser by seamlessly integrating with device hardware (accelerometers and GPS) using Capacitor to deliver a fully native iOS and Android experience.
 
 ## ✨ Features
 

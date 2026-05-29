@@ -9,6 +9,8 @@
     <img src="https://img.shields.io/badge/Tailwind-CSS-38B2AC?style=for-the-badge&logo=tailwind-css" alt="Tailwind CSS" />
     <img src="https://img.shields.io/badge/PostgreSQL-Neon-336791?style=for-the-badge&logo=postgresql" alt="PostgreSQL" />
   </p>
+
+  <h3><a href="https://github.com/bhar7av/fitness-freaks-app/releases/latest">📥 Download Latest Android APK</a></h3>
 </div>
 
 <br />

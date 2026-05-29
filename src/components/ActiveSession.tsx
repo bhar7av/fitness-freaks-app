@@ -7,7 +7,7 @@ import { Play, Square, Plus, Trash2, RotateCcw, Bell, BellOff, ChevronDown, Chev
 
 type RoutineExercise = { exerciseId: number; exerciseName: string; targetSets: number; targetReps: number; targetWeightKg: number };
 type Routine = { id: number; name: string; folder?: string | null; exercises: RoutineExercise[] };
-type SetEntry = { id?: number; weightKg: number; reps: number; rpe?: number; isWarmup?: boolean; logged: boolean };
+type SetEntry = { id?: number; weightKg: number | ""; reps: number | ""; rpe?: number | ""; isWarmup?: boolean; logged: boolean };
 type ExerciseBlock = { exerciseId: number; exerciseName: string; sets: SetEntry[]; lastSession: { weightKg: number; reps: number }[] };
 
 const PLATE_SETS = [
@@ -17,10 +17,11 @@ const PLATE_SETS = [
 ];
 const BAR_WEIGHT = 20;
 
-function PlatesKeyboard({ weight, onChange }: { weight: number; onChange: (w: number) => void }) {
+function PlatesKeyboard({ weight, onChange }: { weight: number | ""; onChange: (w: number | "") => void }) {
   const [showPlates, setShowPlates] = useState(false);
   const platesPerSide: { plate: typeof PLATE_SETS[0]; count: number }[] = [];
-  let remaining = Math.max(0, weight - BAR_WEIGHT) / 2;
+  const numWeight = Number(weight) || 0;
+  let remaining = Math.max(0, numWeight - BAR_WEIGHT) / 2;
   for (const plate of PLATE_SETS) {
     const cnt = Math.floor(remaining / plate.kg);
     if (cnt > 0) { platesPerSide.push({ plate, count: cnt }); remaining -= cnt * plate.kg; }
@@ -29,9 +30,9 @@ function PlatesKeyboard({ weight, onChange }: { weight: number; onChange: (w: nu
   return (
     <div>
       <div className="flex items-center gap-2">
-        <input type="number" step="0.5" min="0" value={weight}
-          onChange={e => onChange(Number(e.target.value))}
-          className="neo-input w-24 text-center text-lg font-black" />
+        <input type="number" step="0.5" min="0" required value={weight}
+          onChange={e => onChange(e.target.value === "" ? "" : Number(e.target.value))}
+          className="neo-input w-24 text-center text-lg font-black invalid:border-[#FF6B6B]" />
         <span className="font-bold text-sm">kg</span>
         <button type="button" onClick={() => setShowPlates(!showPlates)}
           className={`neo-btn text-xs px-2 py-1.5 gap-1 ${showPlates ? "neo-btn-secondary" : "neo-btn-white"}`}>
@@ -60,12 +61,12 @@ function PlatesKeyboard({ weight, onChange }: { weight: number; onChange: (w: nu
           <div className="grid grid-cols-5 gap-1.5">
             {PLATE_SETS.map(plate => (
               <div key={plate.kg} className="flex flex-col gap-1">
-                <button type="button" onClick={() => onChange(Math.round((weight + plate.kg * 2) * 100) / 100)}
+                <button type="button" onClick={() => onChange(Math.round((numWeight + plate.kg * 2) * 100) / 100)}
                   className={`${plate.color} border-4 border-black text-[9px] font-black py-1.5 text-center hover:opacity-80 active:translate-y-0.5`}
                   style={{ boxShadow: "2px 2px 0px 0px #000" }}>
                   +{plate.kg}
                 </button>
-                <button type="button" onClick={() => onChange(Math.max(BAR_WEIGHT, Math.round((weight - plate.kg * 2) * 100) / 100))}
+                <button type="button" onClick={() => onChange(Math.max(BAR_WEIGHT, Math.round((numWeight - plate.kg * 2) * 100) / 100))}
                   className="bg-white border-4 border-black text-[9px] font-black py-1.5 text-center hover:bg-gray-50 active:translate-y-0.5"
                   style={{ boxShadow: "2px 2px 0px 0px #000" }}>
                   -{plate.kg}
@@ -195,7 +196,7 @@ export default function ActiveSession({ routines, preselectedRoutine, allExercis
     setExSearch("");
   };
 
-  const updateSet = (exIdx: number, setIdx: number, field: keyof SetEntry, value: number | boolean) => {
+  const updateSet = (exIdx: number, setIdx: number, field: keyof SetEntry, value: number | boolean | "") => {
     setExercises(prev => prev.map((ex, ei) => ei !== exIdx ? ex : {
       ...ex, sets: ex.sets.map((s, si) => si !== setIdx ? s : { ...s, [field]: value }),
     }));
@@ -208,7 +209,7 @@ export default function ActiveSession({ routines, preselectedRoutine, allExercis
     startTransition(async () => {
       await logSet({
         sessionId, exerciseId: ex.exerciseId, exerciseName: ex.exerciseName,
-        setNumber: setIdx + 1, weightKg: set.weightKg, reps: set.reps,
+        setNumber: setIdx + 1, weightKg: Number(set.weightKg) || 0, reps: Number(set.reps) || 0,
       });
     });
     updateSet(exIdx, setIdx, "logged", true);
@@ -250,7 +251,7 @@ export default function ActiveSession({ routines, preselectedRoutine, allExercis
     });
   };
 
-  const totalVolume = exercises.reduce((sum, ex) => sum + ex.sets.filter(s => s.logged).reduce((s2, set) => s2 + set.weightKg * set.reps, 0), 0);
+  const totalVolume = exercises.reduce((sum, ex) => sum + ex.sets.filter(s => s.logged).reduce((s2, set) => s2 + (Number(set.weightKg)||0) * (Number(set.reps)||0), 0), 0);
   const totalSetsLogged = exercises.reduce((sum, ex) => sum + ex.sets.filter(s => s.logged).length, 0);
   const elapsedMins = Math.floor(elapsedSeconds / 60);
   const elapsedSecs = elapsedSeconds % 60;
@@ -401,12 +402,12 @@ export default function ActiveSession({ routines, preselectedRoutine, allExercis
                     onChange={v => updateSet(exIdx, setIdx, "weightKg", v)} />
                 </div>
 
-                <input type="number" min="0" value={set.reps}
-                  onChange={e => updateSet(exIdx, setIdx, "reps", Number(e.target.value))}
-                  className="w-16 border-4 border-black px-1 py-1.5 text-sm font-black text-center outline-none focus:bg-[#FFD93D]" />
+                <input type="number" min="0" required value={set.reps}
+                  onChange={e => updateSet(exIdx, setIdx, "reps", e.target.value === "" ? "" : Number(e.target.value))}
+                  className="w-16 border-4 border-black px-1 py-1.5 text-sm font-black text-center outline-none focus:bg-[#FFD93D] invalid:border-[#FF6B6B]" />
 
                 <input type="number" min="1" max="10" placeholder="—" value={set.rpe || ""}
-                  onChange={e => updateSet(exIdx, setIdx, "rpe", Number(e.target.value))}
+                  onChange={e => updateSet(exIdx, setIdx, "rpe", e.target.value === "" ? "" : Number(e.target.value))}
                   className="w-10 border-4 border-black px-1 py-1.5 text-xs font-black text-center outline-none focus:bg-[#C4B5FD]" />
 
                 {set.logged ? (

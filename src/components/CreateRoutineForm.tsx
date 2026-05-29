@@ -59,7 +59,7 @@ export default function CreateRoutineForm({ exercises }: { exercises: Exercise[]
   const [description, setDescription] = useState("");
   const [folder, setFolder] = useState("");
   const [selectedExercises, setSelectedExercises] = useState<
-    { exerciseId: number; exerciseName: string; targetSets: number; targetReps: number; targetWeightKg: number }[]
+    { exerciseId: number; exerciseName: string; targetSets: number | ""; targetReps: number | ""; targetWeightKg: number | "" }[]
   >([]);
   const [exSearch, setExSearch] = useState("");
 
@@ -111,7 +111,14 @@ export default function CreateRoutineForm({ exercises }: { exercises: Exercise[]
     startTransition(async () => {
       const routine = await createRoutine({ name, description: description || undefined, folder: folder || undefined });
       for (const ex of selectedExercises) {
-        await addExerciseToRoutine({ routineId: routine.id, ...ex });
+        await addExerciseToRoutine({ 
+          routineId: routine.id, 
+          exerciseId: ex.exerciseId,
+          exerciseName: ex.exerciseName,
+          targetSets: Number(ex.targetSets) || 1, 
+          targetReps: Number(ex.targetReps) || 1, 
+          targetWeightKg: Number(ex.targetWeightKg) || 0 
+        });
       }
       setName(""); setDescription(""); setFolder(""); setSelectedExercises([]); setIsOpen(false);
     });
@@ -202,15 +209,15 @@ export default function CreateRoutineForm({ exercises }: { exercises: Exercise[]
                 <div className="flex items-center gap-2">
                   <div className="text-center">
                     <span className="text-[8px] font-black uppercase block text-black/40">Sets</span>
-                    <input type="number" min="1" value={ex.targetSets} onChange={e => { const u=[...selectedExercises]; u[idx]={...u[idx],targetSets:Number(e.target.value)}; setSelectedExercises(u); }} className="w-12 border-4 border-black px-1 py-0.5 text-xs font-black text-center outline-none focus:bg-[#FFD93D]" />
+                    <input type="number" min="1" required value={ex.targetSets} onChange={e => { const u=[...selectedExercises]; u[idx]={...u[idx],targetSets:e.target.value === "" ? "" : Number(e.target.value)}; setSelectedExercises(u); }} className="w-12 border-4 border-black px-1 py-0.5 text-xs font-black text-center outline-none focus:bg-[#FFD93D] invalid:border-[#FF6B6B]" />
                   </div>
                   <div className="text-center">
                     <span className="text-[8px] font-black uppercase block text-black/40">Reps</span>
-                    <input type="number" min="1" value={ex.targetReps} onChange={e => { const u=[...selectedExercises]; u[idx]={...u[idx],targetReps:Number(e.target.value)}; setSelectedExercises(u); }} className="w-12 border-4 border-black px-1 py-0.5 text-xs font-black text-center outline-none focus:bg-[#FFD93D]" />
+                    <input type="number" min="1" required value={ex.targetReps} onChange={e => { const u=[...selectedExercises]; u[idx]={...u[idx],targetReps:e.target.value === "" ? "" : Number(e.target.value)}; setSelectedExercises(u); }} className="w-12 border-4 border-black px-1 py-0.5 text-xs font-black text-center outline-none focus:bg-[#FFD93D] invalid:border-[#FF6B6B]" />
                   </div>
                   <div className="text-center">
                     <span className="text-[8px] font-black uppercase block text-black/40">kg</span>
-                    <input type="number" min="0" step="2.5" value={ex.targetWeightKg} onChange={e => { const u=[...selectedExercises]; u[idx]={...u[idx],targetWeightKg:Number(e.target.value)}; setSelectedExercises(u); }} className="w-16 border-4 border-black px-1 py-0.5 text-xs font-black text-center outline-none focus:bg-[#FFD93D]" />
+                    <input type="number" min="0" step="2.5" required value={ex.targetWeightKg} onChange={e => { const u=[...selectedExercises]; u[idx]={...u[idx],targetWeightKg:e.target.value === "" ? "" : Number(e.target.value)}; setSelectedExercises(u); }} className="w-16 border-4 border-black px-1 py-0.5 text-xs font-black text-center outline-none focus:bg-[#FFD93D] invalid:border-[#FF6B6B]" />
                   </div>
                   <button type="button" onClick={() => setSelectedExercises(prev => prev.filter((_, i) => i !== idx))}
                     className="neo-btn neo-btn-primary w-8 h-8 p-0"><Trash2 className="w-3.5 h-3.5" /></button>

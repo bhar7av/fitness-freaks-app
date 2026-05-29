@@ -6,7 +6,15 @@ const config: CapacitorConfig = {
   webDir: 'public',
   server: {
     url: 'https://fitness-freaks-app.vercel.app',
-    cleartext: true
+    cleartext: true,
+    allowNavigation: [
+      '*.vercel.app',
+      '*.clerk.com',
+      '*.clerk.accounts.dev',
+      'fitting-cub-19.clerk.accounts.dev',
+      'accounts.google.com',
+      '*.google.com'
+    ]
   }
 };
 

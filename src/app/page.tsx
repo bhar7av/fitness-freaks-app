@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getProfile, getWorkouts, getMeals, getWeightLogs } from "./actions";
 import { Flame, Footprints, Utensils, Clock, Trophy, Plus, ChevronRight, Activity, TrendingUp, Sparkles, Award, Zap } from "lucide-react";
+import LivePedometer from "@/components/LivePedometer";
 
 export default async function DashboardPage() {
   const profile = await getProfile();
@@ -122,27 +123,8 @@ export default async function DashboardPage() {
           </div>
         </div>
 
-        {/* Steps */}
-        <div className="neo-card p-4 md:p-5 flex flex-col justify-between min-h-[160px]">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-black uppercase tracking-widest text-black/50">Daily Steps</span>
-            <div className="bg-[#C4B5FD] border-4 border-black p-1.5" style={{ boxShadow: "2px 2px 0px 0px #000" }}>
-              <Footprints className="w-4 h-4" />
-            </div>
-          </div>
-          <div>
-            <div className="flex items-baseline gap-1 mt-3">
-              <span className="text-3xl font-black">{stepsToday.toLocaleString()}</span>
-              <span className="text-xs font-bold text-black/40">/ {profile.dailyStepGoal.toLocaleString()}</span>
-            </div>
-            <div className="neo-progress-track mt-2">
-              <div className="neo-progress-fill bg-[#C4B5FD]" style={{ width: `${stepPct}%` }} />
-            </div>
-          </div>
-          <div className="text-[10px] font-black uppercase tracking-wider text-black/50 mt-1">
-            {stepPct >= 100 ? "👟 Step master!" : `${(profile.dailyStepGoal - stepsToday).toLocaleString()} steps left`}
-          </div>
-        </div>
+        {/* Steps (Live Pedometer) */}
+        <LivePedometer stepsToday={stepsToday} stepGoal={profile.dailyStepGoal} />
 
         {/* Intake */}
         <div className="neo-card p-4 md:p-5 flex flex-col justify-between min-h-[160px]">

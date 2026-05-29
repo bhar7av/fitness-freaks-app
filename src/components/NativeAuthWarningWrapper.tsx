@@ -10,8 +10,10 @@ export default function NativeAuthWarningWrapper({ children }: { children: React
 
   useEffect(() => {
     setMounted(true);
-    // Check if running inside Capacitor native container
-    if (typeof window !== "undefined" && (window as any).Capacitor?.isNative) {
+    // Reliable Native Detection using our custom User-Agent signature
+    if (typeof window !== "undefined" && navigator.userAgent.includes("FitnessFreaksApp")) {
+      setIsNative(true);
+    } else if (typeof window !== "undefined" && (window as any).Capacitor?.isNative) {
       setIsNative(true);
     }
   }, []);

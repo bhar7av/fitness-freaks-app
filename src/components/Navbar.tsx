@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutDashboard, Dumbbell, Utensils, Scale, Users, Settings, Zap, BookOpen, FolderOpen, BarChart3, ChevronRight } from "lucide-react";
 import { useState } from "react";
+import { UserButton } from "@clerk/nextjs";
 
 const primaryNav = [
   { name: "Dashboard", href: "/",          icon: LayoutDashboard },
@@ -39,9 +40,9 @@ export default function Navbar() {
           </div>
           <span className="font-black text-xl tracking-tight uppercase">PulseFit</span>
         </Link>
-        <Link href="/settings" className="border-4 border-black w-10 h-10 flex items-center justify-center bg-white hover:bg-[#FFD93D] transition-colors" style={{ boxShadow: "2px 2px 0px 0px #000" }}>
-          <Settings className="w-4 h-4" />
-        </Link>
+        <UserButton
+          appearance={{ elements: { avatarBox: "w-10 h-10 border-4 border-black", userButtonTrigger: "focus:shadow-none" } }}
+        />
       </header>
 
       {/* ── Desktop Sidebar ────────────────────────────────── */}
@@ -80,14 +81,13 @@ export default function Navbar() {
           })}
         </nav>
 
-        <div className="border-t-4 border-black relative overflow-hidden">
-          <div className="bg-halftone opacity-10 absolute inset-0 pointer-events-none" />
-          <div className="relative p-4">
-            <p className="text-[10px] font-black uppercase tracking-widest text-black/40 mb-1">Status</p>
-            <div className="flex items-center gap-2">
-              <div className="w-2.5 h-2.5 bg-[#FF6B6B] border-2 border-black animate-pulse" />
-              <span className="font-bold text-sm text-black">Active & Tracking</span>
-            </div>
+        <div className="border-t-4 border-black p-4 flex items-center gap-3">
+          <UserButton
+            appearance={{ elements: { avatarBox: "w-10 h-10 border-4 border-black", userButtonTrigger: "focus:shadow-none" } }}
+          />
+          <div>
+            <p className="text-[10px] font-black uppercase tracking-widest text-black/40">Signed in as</p>
+            <p className="font-black text-sm text-black truncate max-w-[140px]">Your Account</p>
           </div>
         </div>
       </aside>

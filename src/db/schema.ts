@@ -4,6 +4,7 @@ import { pgTable, serial, text, integer, timestamp, doublePrecision } from "driz
 
 export const profiles = pgTable("profiles", {
   id: serial("id").primaryKey(),
+  clerkUserId: text("clerk_user_id").unique(), // null for legacy seed profile
   name: text("name").notNull(),
   avatar: text("avatar").notNull().default("🏋️"),
   heightCm: doublePrecision("height_cm").notNull().default(175),

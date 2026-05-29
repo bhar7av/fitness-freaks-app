@@ -8,18 +8,41 @@ import {
 import { seedDatabase } from "@/db/seed";
 import { eq, desc, asc, gte, lte, and, count } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { auth, currentUser } from "@clerk/nextjs/server";
 
 // ── PROFILE ───────────────────────────────────────────────────────────────────
 
 export async function getProfile() {
-  await seedDatabase();
-  const allProfiles = await db.select().from(profiles).limit(1);
-  if (allProfiles.length === 0) {
-    const [newProfile] = await db.insert(profiles).values({ name: "Alex Rivera", avatar: "🏃‍♂️" }).returning();
-    return newProfile;
+  const { userId } = await auth();
+
+  if (!userId) {
+    // No auth (e.g. local dev without Clerk keys) — fall back to seed profile
+    await seedDatabase();
+    const allProfiles = await db.select().from(profiles).limit(1);
+    if (allProfiles.length === 0) {
+      const [p] = await db.insert(profiles).values({ name: "Alex Rivera", avatar: "🏃‍♂️" }).returning();
+      return p;
+    }
+    return allProfiles[0];
   }
-  return allProfiles[0];
+
+  // Find profile for this Clerk user
+  const existing = await db.select().from(profiles).where(eq(profiles.clerkUserId, userId)).limit(1);
+  if (existing.length > 0) return existing[0];
+
+  // First time — create a new profile for this user
+  const clerkUser = await currentUser();
+  const name = clerkUser?.firstName
+    ? `${clerkUser.firstName}${clerkUser.lastName ? " " + clerkUser.lastName : ""}`
+    : clerkUser?.username || "Fitness Fan";
+  const [newProfile] = await db.insert(profiles).values({
+    clerkUserId: userId,
+    name,
+    avatar: "🏋️",
+  }).returning();
+  return newProfile;
 }
+
 
 export async function updateProfile(data: {
   name: string; avatar: string; heightCm: number; weightKg: number;

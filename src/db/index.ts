@@ -16,10 +16,14 @@ const globalForDb = globalThis as typeof globalThis & {
   __arenaNextJsPostgresqlPool?: Pool;
 };
 
+// Enable SSL for Neon / cloud Postgres (required by Vercel/Neon)
+const isNeon = databaseUrl.includes("neon.tech") || databaseUrl.includes("neon.database");
+
 export const pool =
   globalForDb.__arenaNextJsPostgresqlPool ??
   new Pool({
     connectionString: databaseUrl,
+    ssl: isNeon ? { rejectUnauthorized: false } : false,
   });
 
 if (process.env.NODE_ENV !== "production") {

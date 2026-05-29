@@ -1,33 +1,33 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import { Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
+import { ClerkProvider } from "@clerk/nextjs";
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-space-grotesk",
+});
 
 export const metadata: Metadata = {
   title: "PulseFit — Neo Fitness Tracker",
-  description: "Track workouts, log meals & macros, monitor weight trends, and stay motivated with PulseFit.",
+  description: "Log-first fitness tracker with live sessions, AI workout planning, 1RM analytics, and progressive overload tracking.",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700;900&display=block"
-          rel="stylesheet"
-        />
-      </head>
-      <body
-        className="bg-[#FFFDF5] text-black antialiased min-h-screen flex flex-col md:flex-row"
-        style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-      >
-        <Navbar />
-        <main className="flex-1 pb-24 md:pb-0 overflow-x-hidden">
-          {children}
-        </main>
-      </body>
-    </html>
+    <ClerkProvider>
+      <html lang="en">
+        <body className={`${spaceGrotesk.variable} font-sans bg-[#FFFDF5] text-black`}>
+          <div className="flex flex-col md:flex-row min-h-screen">
+            <Navbar />
+            <main className="flex-1 pb-20 md:pb-0 overflow-x-hidden">
+              {children}
+            </main>
+          </div>
+        </body>
+      </html>
+    </ClerkProvider>
   );
 }

@@ -1,11 +1,11 @@
-import { getRoutines } from "@/app/actions";
+import { getRoutines, getExercises } from "@/app/actions";
 import ActiveSession from "@/components/ActiveSession";
 import Link from "next/link";
 import { Dumbbell, Plus, FolderOpen } from "lucide-react";
 
 export default async function SessionPage({ searchParams }: { searchParams: Promise<{ routineId?: string; name?: string }> }) {
   const resolved = await searchParams;
-  const routines = await getRoutines();
+  const [routines, allExercises] = await Promise.all([getRoutines(), getExercises()]);
 
   const preselectedRoutineId = resolved.routineId ? Number(resolved.routineId) : undefined;
   const preselectedRoutine = preselectedRoutineId ? routines.find(r => r.id === preselectedRoutineId) : undefined;
@@ -28,6 +28,7 @@ export default async function SessionPage({ searchParams }: { searchParams: Prom
       <ActiveSession
         routines={routines.map(r => ({ id: r.id, name: r.name, folder: r.folder, exercises: r.exercises }))}
         preselectedRoutine={preselectedRoutine ? { id: preselectedRoutine.id, name: preselectedRoutine.name, exercises: preselectedRoutine.exercises } : undefined}
+        allExercises={allExercises}
       />
 
       {/* Quick-Start from Routines */}

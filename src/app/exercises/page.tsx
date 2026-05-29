@@ -1,6 +1,7 @@
 import { getExercises } from "@/app/actions";
 import CreateExerciseForm from "@/components/CreateExerciseForm";
 import { BookOpen } from "lucide-react";
+import Link from "next/link";
 
 const CATEGORIES = ["All", "Chest", "Back", "Legs", "Shoulders", "Arms", "Core", "Cardio"];
 const catEmoji: Record<string, string> = { Chest: "🫀", Back: "🔙", Legs: "🦵", Shoulders: "💪", Arms: "💪", Core: "🎯", Cardio: "🏃" };
@@ -36,10 +37,10 @@ export default async function ExercisesPage({ searchParams }: { searchParams: Pr
       {/* Category Filters */}
       <div className="flex flex-wrap gap-2">
         {CATEGORIES.map(cat => (
-          <a key={cat} href={cat === "All" ? "/exercises" : `/exercises?category=${cat}`}
+          <Link key={cat} href={cat === "All" ? "/exercises" : `/exercises?category=${cat}`}
             className={`neo-btn px-4 py-2 text-xs ${category === cat ? "neo-btn-primary" : "neo-btn-white"}`}>
             {catEmoji[cat] && <span className="mr-1">{catEmoji[cat]}</span>}{cat}
-          </a>
+          </Link>
         ))}
       </div>
 

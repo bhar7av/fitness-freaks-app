@@ -6,7 +6,7 @@ import {
   exercises, routines, routineExercises, workoutSessions, sessionSets,
 } from "@/db/schema";
 import { seedDatabase } from "@/db/seed";
-import { eq, desc, asc, gte, lte, and, count } from "drizzle-orm";
+import { eq, desc, asc, gte, lte, and, count, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { auth, currentUser } from "@clerk/nextjs/server";
 
@@ -50,7 +50,10 @@ export async function updateProfile(data: {
 }) {
   const profile = await getProfile();
   await db.update(profiles).set(data).where(eq(profiles.id, profile.id));
-  await db.insert(weightLogs).values({ profileId: profile.id, weightKg: data.weightKg, date: new Date().toISOString().split("T")[0], notes: "Profile update" });
+  // Only log a weight entry if the weight value actually changed
+  if (data.weightKg !== profile.weightKg) {
+    await db.insert(weightLogs).values({ profileId: profile.id, weightKg: data.weightKg, date: new Date().toISOString().split("T")[0], notes: "Profile update" });
+  }
   revalidatePath("/"); revalidatePath("/settings"); revalidatePath("/body");
 }
 
@@ -64,7 +67,12 @@ export async function getWorkouts(filters?: { category?: string; startDate?: str
   if (filters?.endDate) conditions.push(lte(workouts.date, filters.endDate));
 
   const results = await db.select().from(workouts).where(and(...conditions)).orderBy(desc(workouts.date), desc(workouts.createdAt));
-  const allSets = results.length > 0 ? await db.select().from(workoutSets) : [];
+
+  // Only fetch sets that belong to the returned workouts (fix: was fetching ALL sets)
+  const workoutIds = results.map(w => w.id);
+  const allSets = workoutIds.length > 0
+    ? await db.select().from(workoutSets).where(inArray(workoutSets.workoutId, workoutIds))
+    : [];
   return results.map(w => ({ ...w, sets: allSets.filter(s => s.workoutId === w.id) }));
 }
 
@@ -194,7 +202,12 @@ export async function getExerciseLastSession(exerciseName: string) {
 export async function getRoutines() {
   const profile = await getProfile();
   const rts = await db.select().from(routines).where(eq(routines.profileId, profile.id)).orderBy(desc(routines.createdAt));
-  const allExs = rts.length > 0 ? await db.select().from(routineExercises) : [];
+
+  // Only fetch exercises for the returned routines (fix: was fetching ALL routine exercises)
+  const routineIds = rts.map(r => r.id);
+  const allExs = routineIds.length > 0
+    ? await db.select().from(routineExercises).where(inArray(routineExercises.routineId, routineIds))
+    : [];
   return rts.map(r => ({ ...r, exercises: allExs.filter(e => e.routineId === r.id).sort((a, b) => a.orderIndex - b.orderIndex) }));
 }
 
@@ -280,7 +293,13 @@ export async function getSessionHistory(limit = 20) {
     .where(eq(workoutSessions.profileId, profile.id))
     .orderBy(desc(workoutSessions.startedAt))
     .limit(limit);
-  const setsAll = sessions.length > 0 ? await db.select().from(sessionSets) : [];
+
+  // Only fetch sets for the returned sessions (fix: was fetching ALL session sets)
+  const sessionIds = sessions.map(s => s.id);
+  const setsAll = sessionIds.length > 0
+    ? await db.select().from(sessionSets).where(inArray(sessionSets.sessionId, sessionIds))
+    : [];
+
   return sessions
     .filter(s => s.completedAt !== null)
     .map(s => ({ ...s, sets: setsAll.filter(st => st.sessionId === s.id) }));
@@ -298,9 +317,21 @@ export async function deleteSession(id: number) {
   revalidatePath("/session");
 }
 
-// Get personal records per exercise
+// Get personal records per exercise — scoped to the current profile
 export async function getPersonalRecords() {
-  const allSets = await db.select().from(sessionSets).orderBy(desc(sessionSets.completedAt));
+  const profile = await getProfile();
+
+  // Get session IDs for this profile only
+  const userSessions = await db.select({ id: workoutSessions.id })
+    .from(workoutSessions)
+    .where(eq(workoutSessions.profileId, profile.id));
+  const sessionIds = userSessions.map(s => s.id);
+  if (sessionIds.length === 0) return {};
+
+  const allSets = await db.select().from(sessionSets)
+    .where(inArray(sessionSets.sessionId, sessionIds))
+    .orderBy(desc(sessionSets.completedAt));
+
   const prMap: Record<string, { weightKg: number; reps: number; date: string }> = {};
   for (const set of allSets) {
     const existing = prMap[set.exerciseName];
@@ -311,11 +342,24 @@ export async function getPersonalRecords() {
   return prMap;
 }
 
-// Strength history for graphs (per exercise)
+// Strength history for graphs (per exercise) — scoped to the current profile
 export async function getStrengthHistory(exerciseName: string) {
+  const profile = await getProfile();
+
+  // Get session IDs for this profile only
+  const userSessions = await db.select({ id: workoutSessions.id })
+    .from(workoutSessions)
+    .where(eq(workoutSessions.profileId, profile.id));
+  const sessionIds = userSessions.map(s => s.id);
+  if (sessionIds.length === 0) return [];
+
   const sets = await db.select().from(sessionSets)
-    .where(eq(sessionSets.exerciseName, exerciseName))
+    .where(and(
+      eq(sessionSets.exerciseName, exerciseName),
+      inArray(sessionSets.sessionId, sessionIds),
+    ))
     .orderBy(asc(sessionSets.completedAt));
+
   // Group by session/date, take max weight×reps (estimated 1RM)
   const grouped: Record<string, number> = {};
   for (const set of sets) {
@@ -324,4 +368,15 @@ export async function getStrengthHistory(exerciseName: string) {
     if (!grouped[date] || e1rm > grouped[date]) grouped[date] = Math.round(e1rm * 10) / 10;
   }
   return Object.entries(grouped).map(([date, e1rm]) => ({ date, e1rm }));
+}
+
+// ── ANALYTICS (consolidated) ──────────────────────────────────────────────────
+
+export async function getAnalyticsData() {
+  const [prMap, history, allExercises] = await Promise.all([
+    getPersonalRecords(),
+    getSessionHistory(20),
+    getExercises(),
+  ]);
+  return { prMap, history, allExercises };
 }

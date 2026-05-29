@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getSessionHistory, getPersonalRecords, getStrengthHistory, getExercises } from "@/app/actions";
+import { getAnalyticsData, getStrengthHistory } from "@/app/actions";
 import { BarChart3, Trophy, Calculator, TrendingUp } from "lucide-react";
 
 // 1RM Formulas
@@ -26,9 +26,12 @@ export default function AnalyticsPage() {
   const [calcReps, setCalcReps] = useState(5);
   const [loading, setLoading] = useState(true);
 
+  // Single consolidated fetch on mount (fixes: was 3 separate round-trips)
   useEffect(() => {
-    Promise.all([getPersonalRecords(), getSessionHistory(20), getExercises()]).then(([prs, hist, exs]) => {
-      setPrMap(prs); setHistory(hist); setExercises(exs);
+    getAnalyticsData().then(({ prMap, history, allExercises }) => {
+      setPrMap(prMap);
+      setHistory(history);
+      setExercises(allExercises);
       setLoading(false);
     });
   }, []);

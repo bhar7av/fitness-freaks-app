@@ -114,8 +114,8 @@ export default function LogWorkoutForm() {
         {/* Notes */}
         <div>
           <label className="neo-label">Notes / How it felt</label>
-          <input type="text" placeholder="e.g. Hit a new PR!" value={notes}
-            onChange={(e) => setNotes(e.target.value)} className="neo-input" />
+          <textarea placeholder="e.g. Hit a new PR! Felt strong today..." value={notes} rows={2}
+            onChange={(e) => setNotes(e.target.value)} className="neo-textarea" />
         </div>
 
         {/* Strength Sets Builder */}

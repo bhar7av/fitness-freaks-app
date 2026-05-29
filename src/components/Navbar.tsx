@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutDashboard, Dumbbell, Utensils, Scale, Users, Settings, Zap, BookOpen, FolderOpen, BarChart3, ChevronRight } from "lucide-react";
 import { useState } from "react";
-import { UserButton } from "@clerk/nextjs";
+import { UserButton, useUser } from "@clerk/nextjs";
 
 const primaryNav = [
   { name: "Dashboard", href: "/",          icon: LayoutDashboard },
@@ -29,6 +29,8 @@ const allNav = [
 export default function Navbar() {
   const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
+  const { user } = useUser();
+  const displayName = user?.fullName || user?.username || user?.primaryEmailAddress?.emailAddress || "Your Account";
 
   return (
     <>
@@ -87,7 +89,7 @@ export default function Navbar() {
           />
           <div>
             <p className="text-[10px] font-black uppercase tracking-widest text-black/40">Signed in as</p>
-            <p className="font-black text-sm text-black truncate max-w-[140px]">Your Account</p>
+            <p className="font-black text-sm text-black truncate max-w-[140px]">{displayName}</p>
           </div>
         </div>
       </aside>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback, useTransition } from "react";
-import { createWorkoutSession, logSet, completeSession, getExercises, getExerciseLastSession } from "@/app/actions";
+import { createWorkoutSession, logSet, completeSession, getExerciseLastSession } from "@/app/actions";
 import { useWakeLock, useVibrate, useNotifications } from "@/hooks/useSensors";
 import { Play, Square, Plus, Trash2, RotateCcw, Bell, BellOff, ChevronDown, ChevronUp, Copy, X, CheckCircle2 } from "lucide-react";
 
@@ -102,9 +102,10 @@ function RestTimer({ seconds, onReset }: { seconds: number; onReset: () => void 
 
 const DEFAULT_REST = 120; // 2 minutes
 
-export default function ActiveSession({ routines, preselectedRoutine }: {
+export default function ActiveSession({ routines, preselectedRoutine, allExercises }: {
   routines: Routine[];
   preselectedRoutine?: { id: number; name: string; exercises: RoutineExercise[] };
+  allExercises: { id: number; name: string; category: string }[];
 }) {
   const [sessionActive, setSessionActive] = useState(false);
   const [sessionId, setSessionId] = useState<number | null>(null);
@@ -150,35 +151,37 @@ export default function ActiveSession({ routines, preselectedRoutine }: {
 
   const startSession = async () => {
     const name = sessionName.trim() || "Quick Session";
-    const session = await createWorkoutSession({ name, routineId: selectedRoutine?.id });
-    setSessionId(session.id);
-    setSessionActive(true);
-    acquireWakeLock();
+    startTransition(async () => {
+      const session = await createWorkoutSession({ name, routineId: selectedRoutine?.id });
+      setSessionId(session.id);
+      setSessionActive(true);
+      acquireWakeLock();
 
-    // Pre-populate exercises from routine
-    if (selectedRoutine) {
-      const blocks: ExerciseBlock[] = selectedRoutine.exercises.map(ex => ({
-        exerciseId: ex.exerciseId,
-        exerciseName: ex.exerciseName,
-        lastSession: [],
-        sets: Array.from({ length: ex.targetSets }, () => ({
-          weightKg: ex.targetWeightKg, reps: ex.targetReps, logged: false,
-        })),
-      }));
-      setExercises(blocks);
-      // Load last session data for each exercise
-      for (let i = 0; i < blocks.length; i++) {
-        const history = await getExerciseLastSession(blocks[i].exerciseName);
-        setExercises(prev => prev.map((b, bi) => bi === i ? { ...b, lastSession: history.slice(0, 6).map(h => ({ weightKg: h.weightKg, reps: h.reps })) } : b));
+      // Pre-populate exercises from routine
+      if (selectedRoutine) {
+        const blocks: ExerciseBlock[] = selectedRoutine.exercises.map(ex => ({
+          exerciseId: ex.exerciseId,
+          exerciseName: ex.exerciseName,
+          lastSession: [],
+          sets: Array.from({ length: ex.targetSets }, () => ({
+            weightKg: ex.targetWeightKg, reps: ex.targetReps, logged: false,
+          })),
+        }));
+        setExercises(blocks);
+        // Load last session data for each exercise
+        for (let i = 0; i < blocks.length; i++) {
+          const history = await getExerciseLastSession(blocks[i].exerciseName);
+          setExercises(prev => prev.map((b, bi) => bi === i ? { ...b, lastSession: history.slice(0, 6).map(h => ({ weightKg: h.weightKg, reps: h.reps })) } : b));
+        }
       }
-    }
+    });
   };
 
-  const searchExercises = useCallback(async (q: string) => {
+  // Filter exercises client-side from the prop — avoids a full DB fetch on every keystroke
+  const searchExercises = useCallback((q: string) => {
     if (q.length < 1) { setSearchResults([]); return; }
-    const all = await getExercises();
-    setSearchResults(all.filter(e => e.name.toLowerCase().includes(q.toLowerCase())).slice(0, 8));
-  }, []);
+    setSearchResults(allExercises.filter(e => e.name.toLowerCase().includes(q.toLowerCase())).slice(0, 8));
+  }, [allExercises]);
 
   useEffect(() => { searchExercises(exSearch); }, [exSearch, searchExercises]);
 

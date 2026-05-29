@@ -40,7 +40,7 @@ export const workoutSets = pgTable("workout_sets", {
 
 export const meals = pgTable("meals", {
   id: serial("id").primaryKey(),
-  profileId: integer("profileId").references(() => profiles.id, { onDelete: "cascade" }).notNull(),
+  profileId: integer("profile_id").references(() => profiles.id, { onDelete: "cascade" }).notNull(),
   name: text("name").notNull(),
   mealType: text("meal_type").notNull(),
   calories: integer("calories").notNull(),

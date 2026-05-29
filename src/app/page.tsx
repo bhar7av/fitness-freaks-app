@@ -40,8 +40,8 @@ export default async function DashboardPage() {
     return { dateStr, count, label: new Date(dateStr + "T00:00:00").toLocaleDateString("en-US", { weekday: "short" }) };
   });
 
-  // Net calories
-  const netCalories = caloriesBurnedToday - caloriesConsumedToday;
+  // Net calories: positive = surplus (consumed more than burned), negative = deficit
+  const netCalories = caloriesConsumedToday - caloriesBurnedToday;
 
   // Badges
   const badges = [
@@ -193,7 +193,7 @@ export default async function DashboardPage() {
       {/* ── Net Calorie Balance + 7-Day Heatmap ─────────── */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Net Calorie Balance */}
-        <div className={`neo-card p-5 md:p-6 ${netCalories >= 0 ? "bg-[#FFFDF5]" : "bg-[#FF6B6B]"}`}>
+        <div className={`neo-card p-5 md:p-6 ${netCalories <= 0 ? "bg-[#FFFDF5]" : "bg-[#FF6B6B]"}`}>
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-[10px] font-black uppercase tracking-widest text-black/60">Net Calorie Balance</h2>
             <div className="border-4 border-black bg-white p-1.5" style={{ boxShadow: "2px 2px 0px 0px #000" }}>
@@ -201,11 +201,11 @@ export default async function DashboardPage() {
             </div>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-5xl font-black">{netCalories >= 0 ? "+" : ""}{netCalories}</span>
+            <span className="text-5xl font-black">{netCalories > 0 ? "+" : ""}{netCalories}</span>
             <span className="text-sm font-bold text-black/60">kcal</span>
           </div>
           <p className="text-xs font-bold uppercase tracking-wide mt-2 text-black/70">
-            {netCalories >= 0 ? `Surplus — ${caloriesBurnedToday} burned vs ${caloriesConsumedToday} consumed` : `Deficit — ${Math.abs(netCalories)} kcal below intake`}
+            {netCalories <= 0 ? `Deficit — ${Math.abs(netCalories)} kcal below intake` : `Surplus — ${caloriesConsumedToday} consumed vs ${caloriesBurnedToday} burned`}
           </p>
         </div>
 
